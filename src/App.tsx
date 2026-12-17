@@ -51,7 +51,7 @@ function ProductPreview() {
     <div className="landing-preview" aria-label="Preview of the document chat workspace">
       <div className="preview-window">
         <aside className="preview-sidebar">
-          <div className="preview-logo"><LayersIcon /> <span>RAGMind <b>AI</b></span></div>
+          <div className="preview-logo"><LayersIcon /> <span>RAG <b>Pipeline</b></span></div>
           <span className="preview-nav-item"><Workflow size={12} /> Dashboard</span>
           <span className="preview-nav-item"><FileText size={12} /> Documents</span>
           <span className="preview-nav-item active"><MessageCircle size={12} /> Chat with Documents</span>
@@ -91,7 +91,7 @@ function ProductPreview() {
         ))}
       </div>
       <div className="preview-pipeline">
-        <strong><Workflow size={13} /> RAGMind AI</strong>
+        <strong><Workflow size={13} /> RAG Pipeline</strong>
         <div className="preview-pipeline-steps">
           {["Upload", "Process", "Embed", "Store", "Search"].map((step) => (
             <span key={step}><i><Check size={9} /></i>{step}</span>
@@ -115,9 +115,9 @@ function LandingPage() {
   return (
     <div className="landing-page">
       <header className="landing-header">
-        <a className="landing-brand" href="#home" aria-label="RAGMind AI home">
+        <a className="landing-brand" href="#home" aria-label="RAG Pipeline home">
           <LayersIcon />
-          <span>RAGMind <b>AI</b></span>
+          <span>RAG <b>Pipeline</b></span>
         </a>
         <nav className="landing-nav" aria-label="Main navigation">
           <a href="#features">Features</a>
@@ -253,9 +253,9 @@ function LandingPage() {
       </main>
 
       <footer className="landing-footer">
-        <a className="landing-brand" href="#home"><LayersIcon /><span>RAGMind <b>AI</b></span></a>
+        <a className="landing-brand" href="#home"><LayersIcon /><span>RAG <b>Pipeline</b></span></a>
         <p>Document-grounded answers, backed by your sources.</p>
-        <span>Gemini · MongoDB Atlas</span>
+        <span>@ 2026 Ratnakar Baalkundhi</span>
       </footer>
     </div>
   );

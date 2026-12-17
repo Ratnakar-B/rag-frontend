@@ -7,6 +7,7 @@ import {
   Bot,
   Check,
   CheckCircle2,
+  ChevronDown,
   CircleHelp,
   Clock3,
   Database,
@@ -15,11 +16,15 @@ import {
   Layers3,
   Lightbulb,
   LogOut,
+  Mail,
+  Menu,
   MessageSquare,
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UploadCloud,
+  UserRound,
   Wifi,
   X,
   Zap,
@@ -60,12 +65,16 @@ function Workspace() {
   const [uploading, setUploading] = useState(false);
   const [pageError, setPageError] = useState("");
   const [search, setSearch] = useState("");
+  const [documentToDelete, setDocumentToDelete] = useState<DocumentItem | null>(null);
+  const [deletingDocument, setDeletingDocument] = useState(false);
   const [chatOpen, setChatOpen] = useState(() => window.location.hash === "#chat");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(() => getWorkspaceSection(window.location.hash));
 
   useEffect(() => {
     function syncActiveSection() {
       setActiveSection(getWorkspaceSection(window.location.hash));
+      setSidebarOpen(false);
       if (window.location.hash === "#chat") setChatOpen(true);
     }
 
@@ -81,6 +90,38 @@ function Workspace() {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [chatOpen]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setSidebarOpen(false);
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    if (!documentToDelete) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !deletingDocument) setDocumentToDelete(null);
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [documentToDelete, deletingDocument]);
 
   const refresh = useCallback(async () => {
     const [nextDocuments, nextHealth] = await Promise.all([getDocuments(), getHealth()]);
@@ -174,14 +215,24 @@ function Workspace() {
     }
   }
 
-  async function handleDelete(document: DocumentItem) {
-    if (!window.confirm(`Delete "${document.name}" and its indexed passages?`)) return;
+  function handleDelete(document: DocumentItem) {
+    setPageError("");
+    setDocumentToDelete(document);
+  }
+
+  async function confirmDelete() {
+    if (!documentToDelete || deletingDocument) return;
+    setDeletingDocument(true);
     try {
-      await deleteDocument(document._id);
-      setDocuments((current) => current.filter((item) => item._id !== document._id));
+      await deleteDocument(documentToDelete._id);
+      setDocuments((current) => current.filter((item) => item._id !== documentToDelete._id));
       setPageError("");
+      setDocumentToDelete(null);
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "Document could not be deleted.");
+      setDocumentToDelete(null);
+    } finally {
+      setDeletingDocument(false);
     }
   }
 
@@ -195,15 +246,36 @@ function Workspace() {
   }
 
   return (
-    <div className={`dashboard-shell min-h-screen text-ink ${activeSection === "knowledge-base" ? "knowledge-base-active" : ""}`}>
-      <aside className="dashboard-sidebar">
-        <a href="#overview" className="brand-lockup" aria-label="RAGMind AI dashboard">
-          <span className="brand-mark"><Layers3 size={25} strokeWidth={2.5} /></span>
-          <span>
-            <strong>RAGMind AI</strong>
-            <small>Build. Index. Ask.</small>
-          </span>
-        </a>
+    <div className={`dashboard-shell min-h-screen text-ink ${activeSection === "knowledge-base" ? "knowledge-base-active" : ""} ${sidebarOpen ? "mobile-menu-open" : ""}`}>
+      <button
+        type="button"
+        className="sidebar-backdrop"
+        aria-label="Close workspace menu"
+        hidden={!sidebarOpen}
+        onClick={() => setSidebarOpen(false)}
+      />
+      <aside
+        id="workspace-sidebar"
+        className={`dashboard-sidebar ${sidebarOpen ? "mobile-open" : ""}`}
+        aria-label="Workspace sidebar"
+      >
+        <div className="sidebar-brand-row">
+          <a href="#overview" className="brand-lockup" aria-label="RAG Pipeline dashboard" onClick={() => setSidebarOpen(false)}>
+            <span className="brand-mark"><Layers3 size={25} strokeWidth={2.5} /></span>
+            <span>
+              <strong>RAG Pipeline</strong>
+              <small>Build. Index. Ask.</small>
+            </span>
+          </a>
+          <button
+            type="button"
+            className="mobile-sidebar-close"
+            aria-label="Close workspace menu"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X size={19} />
+          </button>
+        </div>
 
         <p className="sidebar-label">Workspace</p>
         <nav className="sidebar-nav" aria-label="Workspace navigation">
@@ -214,7 +286,10 @@ function Workspace() {
               href={`#${id}`}
               aria-current={activeSection === id ? "page" : undefined}
               title={label}
-              onClick={() => setActiveSection(id)}
+              onClick={() => {
+                setActiveSection(id);
+                setSidebarOpen(false);
+              }}
             >
               <Icon size={17} />
               {label}
@@ -233,6 +308,16 @@ function Workspace() {
 
       <main className="dashboard-main">
         <header className="dashboard-topbar">
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            aria-label={sidebarOpen ? "Close workspace menu" : "Open workspace menu"}
+            aria-expanded={sidebarOpen}
+            aria-controls="workspace-sidebar"
+            onClick={() => setSidebarOpen((open) => !open)}
+          >
+            {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
           <label className="global-search">
             <Search size={16} />
             <input
@@ -260,17 +345,23 @@ function Workspace() {
                 aria-label={profileName ? `Account menu for ${profileName}` : "Account menu"}
               >
                 <span className="profile-avatar" aria-hidden="true">
-                  {profileInitials || "U"}
+                  <span className="profile-initials">{profileInitials || "U"}</span>
+                  <UserRound className="profile-mobile-icon" size={18} />
                 </span>
                 <span className="topbar-profile-details">
-                  {profileName && <strong>{profileName}</strong>}
-                  {user?.name.trim() && user.email && <small>{user.email}</small>}
+                  {user?.name.trim() && <strong>{user.name.trim()}</strong>}
+                  {user?.email && (
+                    <small><Mail size={13} aria-hidden="true" /><span>{user.email}</span></small>
+                  )}
                 </span>
+                <ChevronDown className="profile-chevron" size={15} aria-hidden="true" />
               </summary>
               <div className="account-menu-popover">
                 <div className="account-menu-identity">
-                  {profileName && <strong>{profileName}</strong>}
-                  {user?.name.trim() && user.email && <small>{user.email}</small>}
+                  {user?.name.trim() && <strong>{user.name.trim()}</strong>}
+                  {user?.email && (
+                    <small><Mail size={14} aria-hidden="true" /><span>{user.email}</span></small>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -305,7 +396,7 @@ function Workspace() {
             <section className="hero-banner">
               <div className="hero-copy">
                 <span className="hero-eyebrow">YOUR AI KNOWLEDGE WORKSPACE</span>
-                <h1 id="dashboard-title">RAGMind AI</h1>
+                <h1 id="dashboard-title">RAG Pipeline</h1>
                 <p>Upload your documents, build knowledge, and ask anything!</p>
                 <div className="hero-steps">
                   <a href="#upload"><UploadCloud size={15} />Upload Files</a>
@@ -425,11 +516,56 @@ function Workspace() {
           </section>
 
           <footer className="dashboard-footer">
-            <span>RAGMind AI · Document-grounded answers</span>
+            <span>RAG Pipeline · Document-grounded answers</span>
             <span><Wifi size={13} /> Secure workspace</span>
           </footer>
         </div>
       </main>
+
+      {documentToDelete && (
+        <div
+          className="delete-confirmation-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletingDocument) {
+              setDocumentToDelete(null);
+            }
+          }}
+        >
+          <section
+            className="delete-confirmation-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-confirmation-title"
+            aria-describedby="delete-confirmation-description"
+            aria-busy={deletingDocument}
+          >
+            <span className="delete-confirmation-icon"><Trash2 size={20} /></span>
+            <h2 id="delete-confirmation-title">Delete this document?</h2>
+            <p id="delete-confirmation-description">
+              <strong>{documentToDelete.name}</strong> and its indexed passages will be permanently deleted.
+            </p>
+            <div className="delete-confirmation-actions">
+              <button
+                type="button"
+                className="delete-confirmation-cancel"
+                autoFocus
+                disabled={deletingDocument}
+                onClick={() => setDocumentToDelete(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="delete-confirmation-submit"
+                disabled={deletingDocument}
+                onClick={() => void confirmDelete()}
+              >
+                {deletingDocument ? "Deleting..." : "Delete document"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <div
         id="chatbot-modal"

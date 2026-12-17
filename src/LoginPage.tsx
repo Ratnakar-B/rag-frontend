@@ -26,7 +26,7 @@ function DocumentIllustration() {
       <div className="login-chat-card">
         <div className="login-chat-question">What are the key findings from this report?</div>
         <div className="login-chat-answer">
-          <span className="login-mini-bot"><Sparkles size={14} /></span>
+          <span className="login-mini-bot"><Sparkles size={14} style={{ color: '#9333ea' }} /></span>
           <div>
             <strong>Based on your document, the key findings are:</strong>
             <ol>
@@ -34,7 +34,7 @@ function DocumentIllustration() {
               <li>Customer retention improved across key segments.</li>
               <li>New opportunities are identified in the report.</li>
             </ol>
-            <span className="login-source-chip"><FileText size={10} /> Sales_Report.pdf <b>Page 4</b></span>
+            <span className="login-source-chip"><FileText size={10} style={{ color: '#9333ea' }} /> Sales_Report.pdf <b>Page 4</b></span>
           </div>
         </div>
       </div>
@@ -98,20 +98,20 @@ export default function LoginPage({ initialMode = "login" }: { initialMode?: Aut
 
   return (
     <main className="login-page">
-      <a className="login-back-link" href="/" aria-label="Back to RAGMind AI landing page">
-        <span className="login-brand-mark"><FileText size={25} strokeWidth={2.2} /></span>
-        <span>RAGMind <b>AI</b></span>
+      <a className="login-back-link" href="/" aria-label="Back to RAG Pipeline landing page">
+        <span className="login-brand-mark" style={{ color: '#a855f7' }}><FileText size={25} strokeWidth={2.2} /></span>
+        <span>RAG <b>Pipeline</b></span>
       </a>
       <div className="login-tagline">Your Documents. Smarter Answers.<span>✦ ✦ ✦ ✦</span></div>
 
       <div className="login-layout">
         <section className="login-promo">
-          <span className="login-eyebrow"><Sparkles size={13} /> AI-Powered Document Intelligence</span>
+          <span className="login-eyebrow"><Sparkles size={13} style={{ color: '#a855f7' }} /> AI-Powered Document Intelligence</span>
           <div className="login-benefits">
-            <div><span><FileText size={19} /></span><strong>Multiple<br />File Formats</strong><small>PDF, DOCX, TXT<br />and more</small></div>
-            <div><span><MessageCircle size={19} /></span><strong>AI-Powered<br />Answers</strong><small>Get accurate<br />insights</small></div>
-            <div><span><ShieldCheck size={19} /></span><strong>Source<br />References</strong><small>See where answers<br />come from</small></div>
-            <div><span><LockKeyhole size={19} /></span><strong>Secure<br />&amp; Private</strong><small>Your data stays<br />safe</small></div>
+            <div><span><FileText size={19} style={{ color: '#9333ea' }} /></span><strong>Multiple<br />File Formats</strong><small>PDF, DOCX, TXT<br />and more</small></div>
+            <div><span><MessageCircle size={19} style={{ color: '#9333ea' }} /></span><strong>AI-Powered<br />Answers</strong><small>Get accurate<br />insights</small></div>
+            <div><span><ShieldCheck size={19} style={{ color: '#9333ea' }} /></span><strong>Source<br />References</strong><small>See where answers<br />come from</small></div>
+            <div><span><LockKeyhole size={19} style={{ color: '#9333ea' }} /></span><strong>Secure<br />&amp; Private</strong><small>Your data stays<br />safe</small></div>
           </div>
           <DocumentIllustration />
         </section>
@@ -140,10 +140,10 @@ export default function LoginPage({ initialMode = "login" }: { initialMode?: Aut
 
           <div className="auth-heading">
             <h2>{mode === "login" ? "Welcome Back" : "Create Your Account"}</h2>
-            <p>{mode === "login" ? "Sign in to your RAGMind AI account" : "Get started with your document workspace"}</p>
+            <p>{mode === "login" ? "Sign in to your RAG Pipeline account" : "Get started with your document workspace"}</p>
           </div>
 
-          <form className="auth-form" onSubmit={(event) => void submit(event)}>
+          <form key={mode} className="auth-form" onSubmit={(event) => void submit(event)}>
             {mode === "signup" && (
               <label className="auth-field">
                 <span>Your Name</span>
@@ -156,7 +156,7 @@ export default function LoginPage({ initialMode = "login" }: { initialMode?: Aut
             <label className="auth-field">
               <span>Email Address</span>
               <span className="auth-input-wrap">
-                <Mail size={16} />
+                <Mail size={16} style={{ color: '#a855f7' }} />
                 <input type="email" name="email" autoComplete="email" placeholder="Enter your email" required />
               </span>
             </label>
@@ -164,7 +164,7 @@ export default function LoginPage({ initialMode = "login" }: { initialMode?: Aut
             <label className="auth-field">
               <span>Password</span>
               <span className="auth-input-wrap">
-                <LockKeyhole size={16} />
+                <LockKeyhole size={16} style={{ color: '#a855f7' }} />
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
@@ -181,7 +181,7 @@ export default function LoginPage({ initialMode = "login" }: { initialMode?: Aut
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((visible) => !visible)}
                 >
-                  {showPassword ? <Eye size={16} /> : <EyeOff size={16} />}
+                  {showPassword ? <Eye size={16} style={{ color: '#a855f7' }} /> : <EyeOff size={16} style={{ color: '#a855f7' }} />}
                 </button>
               </span>
             </label>

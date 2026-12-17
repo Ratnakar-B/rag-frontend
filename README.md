@@ -1,52 +1,90 @@
-# Ragwise Web App (Frontend)
+# RAG Pipeline
 
-## What this project does
+### Document-Grounded RAG Assistant
 
-Ragwise is a document-grounded Q&A app. This frontend is a React and TypeScript single-page application that provides the public landing page, sign-in and account creation pages, and the private document workspace.
+RAG Pipeline is a full-stack application for uploading documents, searching their content, and asking questions with answers grounded in relevant passages.
 
-## How it works
+## Features
 
-The browser sends credentialed requests to the backend API. Users can create an account or sign in, upload PDF/DOCX/TXT documents, see document processing status, and ask questions. The backend extracts and chunks uploaded text, stores Gemini embeddings in MongoDB Atlas, retrieves relevant passages using Atlas Vector Search, and uses Gemini to generate answers. Authentication is managed by the backend with HttpOnly cookies; Gemini and database credentials must never be placed in frontend environment variables.
+- Upload and manage PDF, DOCX, and TXT documents.
+- Extract and chunk document text for retrieval.
+- Generate embeddings and retrieve relevant passages with MongoDB Atlas Vector Search.
+- Ask questions and receive answers with source references.
+- Authenticate users with secure, HTTP-only session cookies.
 
-## Requirements
+## Technology stack
 
-- Node.js 20 or newer
-- The backend API running; see [`server/README.md`](../server/README.md)
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Lucide |
+| Backend | Node.js, TypeScript, Express |
+| AI and retrieval | Google Gemini, MongoDB Atlas Vector Search |
 
-## Configure and run
+## Project structure
 
-From a terminal in this `client` directory:
+```text
+Rag-Pipeline/
+├── client/    # React web application
+└── server/    # Express API and document processing
+```
 
-```powershell
+## Prerequisites
+
+- Node.js 20 or newer and npm.
+- MongoDB Atlas and Google Gemini access configured for the backend.
+
+## Install dependencies
+
+Run these commands from the project root:
+
+```bash
+cd server
+npm ci
+cd ../client
 npm install
+```
+
+## Environment files
+
+- The frontend example file is `client/.env.example`. Copy it to `client/.env` only when your local frontend setup needs an override; the default setup can use the local API address.
+- Backend configuration belongs in `server/.env`. Provide this file through your local development setup before starting the API.
+- Environment variable names and values are intentionally not listed here. Keep `.env` files private and never commit credentials or secrets.
+
+## Run locally
+
+Start the backend in one terminal from the project root:
+
+```bash
+cd server
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The app uses `http://localhost:4000` as its API by default. Start the backend separately and configure its `CLIENT_ORIGIN` to match the frontend origin if you use a different port or host.
+The API listens on `http://localhost:4000` by default.
 
-## Environment variables
+Start the frontend in a second terminal:
 
-No frontend `.env` file is required for the default local setup. The API URL is inferred from the current page hostname and port `4000`. To override it, copy `.env.example` to `.env` and set:
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `VITE_API_URL` | The current page's hostname on port `4000` | Full base URL of the backend API, for example `http://localhost:4000`. |
-
-For example:
-
-```powershell
-Copy-Item .env.example .env
+```bash
+cd client
+npm run dev
 ```
 
-Vite exposes `VITE_*` values to browser code, so do not put API keys, JWT secrets, database credentials, or other private values in this file.
+Open the Vite URL shown in the terminal (typically `http://localhost:5173`).
 
-## Checks and production build
+## Checks and production builds
 
-Run these commands from the `client` directory:
+Run frontend checks from `client/`:
 
-```powershell
+```bash
 npm run typecheck
 npm run build
 ```
 
-The production frontend files are generated in `client/dist`.
+Run backend checks from `server/`:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+Build output is written to `client/dist/` and `server/dist/`.
