@@ -3310,8 +3310,8 @@ summary:focus-visible {
   display: grid;
   min-height: 100vh;
   place-items: center;
-  background: #f7f8fb;
-  color: #52617d;
+  background: var(--app-page-background);
+  color: #4c1d95;
   font-size: 13px;
 }
 

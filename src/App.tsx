@@ -1,3 +1,4 @@
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   Check,
@@ -16,6 +17,9 @@ import {
   Workflow,
   Zap,
 } from "lucide-react";
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { AUTH_SESSION_EXPIRED_EVENT, getCurrentUser, type AuthUser } from "./api";
+import { AuthenticatedUserProvider } from "./AuthContext";
 import LoginPage from "./LoginPage";
 import Workspace from "./Workspace";
 
@@ -126,8 +130,8 @@ function LandingPage() {
           <a href="#faq">FAQ</a>
         </nav>
         <div className="landing-header-actions">
-          <a className="button button-outline button-small" href={loginUrl}>Sign in</a>
-          <a className="button button-gold button-small" href={signupUrl}>Get Started <ArrowRight size={14} /></a>
+          <Link className="button button-outline button-small" to={loginUrl}>Sign in</Link>
+          <Link className="button button-gold button-small" to={signupUrl}>Get Started <ArrowRight size={14} /></Link>
         </div>
       </header>
 
@@ -141,7 +145,7 @@ function LandingPage() {
               Upload your documents and ask questions in natural language. Our AI-powered RAG platform finds relevant information from your files and generates answers based on their content, helping you find what you need without manually searching through pages of information.
             </p>
             <div className="hero-actions">
-              <a className="button button-gold" href={signupUrl}>Get Started <ArrowRight size={16} /></a>
+              <Link className="button button-gold" to={signupUrl}>Get Started <ArrowRight size={16} /></Link>
               <a className="button button-outline explore-button" href="#how-it-works"><Play size={15} /> Explore How It Works</a>
             </div>
             <div className="trust-points">
@@ -217,7 +221,7 @@ function LandingPage() {
             <h2>Simple, transparent setup</h2>
             <p>Run the app with your own Gemini API key and MongoDB Atlas cluster. Provider usage or infrastructure charges may apply.</p>
           </div>
-          <a className="button button-outline" href={loginUrl}>Open Workspace <ArrowRight size={14} /></a>
+          <Link className="button button-outline" to={loginUrl}>Open Workspace <ArrowRight size={14} /></Link>
         </section>
 
         <section id="faq" className="faq-section">
@@ -246,7 +250,7 @@ function LandingPage() {
           <h2>Your documents. Your questions. Smarter answers.</h2>
           <p>Upload a document, start a conversation, and discover the information inside.</p>
           <div className="hero-actions">
-            <a className="button button-gold" href={signupUrl}>Get Started <ArrowRight size={15} /></a>
+            <Link className="button button-gold" to={signupUrl}>Get Started <ArrowRight size={15} /></Link>
             <a className="button button-outline explore-button" href="#how-it-works"><Play size={14} /> Explore How It Works</a>
           </div>
         </section>
@@ -261,10 +265,78 @@ function LandingPage() {
   );
 }
 
+type SessionState =
+  | { status: "checking" }
+  | { status: "authenticated"; user: AuthUser }
+  | { status: "unauthenticated" }
+  | { status: "error"; message: string };
+
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<SessionState>({ status: "checking" });
+
+  useEffect(() => {
+    let active = true;
+    void getCurrentUser()
+      .then((user) => {
+        if (active) {
+          setSession(user ? { status: "authenticated", user } : { status: "unauthenticated" });
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setSession({
+            status: "error",
+            message: error instanceof Error ? error.message : "Unable to verify your session.",
+          });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (session.status === "checking") {
+    return <main className="workspace-loading" role="status">Checking your session…</main>;
+  }
+  if (session.status === "error") {
+    return <main className="workspace-loading" role="alert">{session.message}</main>;
+  }
+  if (session.status === "unauthenticated") {
+    return <Navigate to={loginUrl} replace />;
+  }
+  return (
+    <AuthenticatedUserProvider user={session.user}>
+      {children}
+    </AuthenticatedUserProvider>
+  );
+}
+
+function SessionExpiryRedirect() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const redirectToLogin = () => navigate(loginUrl, { replace: true });
+    window.addEventListener(AUTH_SESSION_EXPIRED_EVENT, redirectToLogin);
+    return () => window.removeEventListener(AUTH_SESSION_EXPIRED_EVENT, redirectToLogin);
+  }, [navigate]);
+
+  return null;
+}
+
 export default function App() {
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === workspaceUrl) return <Workspace />;
-  if (path === loginUrl) return <LoginPage initialMode="login" />;
-  if (path === "/signup") return <LoginPage initialMode="signup" />;
-  return <LandingPage />;
+  return (
+    <BrowserRouter>
+      <SessionExpiryRedirect />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path={loginUrl} element={<LoginPage initialMode="login" />} />
+        <Route path={signupUrl} element={<LoginPage initialMode="signup" />} />
+        <Route
+          path={workspaceUrl}
+          element={<ProtectedRoute><Workspace /></ProtectedRoute>}
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }

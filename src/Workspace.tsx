@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Activity,
   ArrowDownRight,
@@ -32,13 +33,12 @@ import {
 import {
   askQuestion,
   deleteDocument,
-  getCurrentUser,
   getDocuments,
   getHealth,
   signOut,
   uploadDocument,
-  type AuthUser,
 } from "./api";
+import { useAuthenticatedUser } from "./AuthContext";
 import ChatPanel from "./components/ChatPanel";
 import DocumentList from "./components/DocumentList";
 import UploadPanel from "./components/UploadPanel";
@@ -58,8 +58,9 @@ function getWorkspaceSection(hash: string): string {
 }
 
 function Workspace() {
+  const user = useAuthenticatedUser();
+  const navigate = useNavigate();
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
-  const [user, setUser] = useState<AuthUser | null>(null);
   const [health, setHealth] = useState<ApiHealth | null>(null);
   const [loadingDocuments, setLoadingDocuments] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -131,15 +132,7 @@ function Workspace() {
   }, []);
 
   useEffect(() => {
-    void getCurrentUser()
-      .then(async (currentUser) => {
-        if (!currentUser) {
-          window.location.replace("/login");
-          return;
-        }
-        setUser(currentUser);
-        await refresh();
-      })
+    void refresh()
       .catch((error: unknown) => {
         setPageError(error instanceof Error ? error.message : "Unable to connect to the API.");
       })
@@ -239,7 +232,7 @@ function Workspace() {
   async function handleSignOut() {
     try {
       await signOut();
-      window.location.replace("/login");
+      navigate("/login", { replace: true });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "Unable to sign out.");
     }

@@ -1,5 +1,7 @@
 import type { ApiHealth, ChatResponse, DocumentItem } from "./types";
 
+export const AUTH_SESSION_EXPIRED_EVENT = "rag-pipeline:auth-session-expired";
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -21,8 +23,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
     if (refreshed.ok) {
       response = await fetch(`${apiBase}${path}`, requestInit);
-    } else if (window.location.pathname === "/workspace") {
-      window.location.replace("/login");
+    } else {
+      window.dispatchEvent(new Event(AUTH_SESSION_EXPIRED_EVENT));
     }
   }
   if (!response.ok) {

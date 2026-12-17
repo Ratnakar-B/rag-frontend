@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { getCurrentUser, signIn, signUp } from "./api";
 
 export type AuthMode = "login" | "signup";
@@ -43,17 +44,18 @@ function DocumentIllustration() {
 }
 
 export default function LoginPage({ initialMode = "login" }: { initialMode?: AuthMode }) {
-  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const mode = initialMode;
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
     void getCurrentUser()
       .then((user) => {
-        if (active && user) window.location.replace("/workspace");
+        if (active && user) navigate("/workspace", { replace: true });
       })
       .catch(() => {
         if (active) setError("Unable to check your session. Please try again.");
@@ -61,7 +63,7 @@ export default function LoginPage({ initialMode = "login" }: { initialMode?: Aut
     return () => {
       active = false;
     };
-  }, []);
+  }, [navigate]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,7 +81,7 @@ export default function LoginPage({ initialMode = "login" }: { initialMode?: Aut
       } else {
         await signUp(name, email, password);
       }
-      window.location.assign("/workspace");
+      navigate("/workspace", { replace: true });
     } catch (requestError) {
       setError(
         requestError instanceof Error ? requestError.message : "Account request failed.",
@@ -90,18 +92,18 @@ export default function LoginPage({ initialMode = "login" }: { initialMode?: Aut
   }
 
   function changeMode(nextMode: AuthMode) {
-    setMode(nextMode);
     setShowPassword(false);
     setNotice("");
     setError("");
+    navigate(nextMode === "signup" ? "/signup" : "/login");
   }
 
   return (
     <main className="login-page">
-      <a className="login-back-link" href="/" aria-label="Back to RAG Pipeline landing page">
+      <Link className="login-back-link" to="/" aria-label="Back to RAG Pipeline landing page">
         <span className="login-brand-mark" style={{ color: '#a855f7' }}><FileText size={25} strokeWidth={2.2} /></span>
         <span>RAG <b>Pipeline</b></span>
-      </a>
+      </Link>
       <div className="login-tagline">Your Documents. Smarter Answers.<span>✦ ✦ ✦ ✦</span></div>
 
       <div className="login-layout">
