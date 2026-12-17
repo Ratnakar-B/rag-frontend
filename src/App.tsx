@@ -229,10 +229,10 @@ function LandingPage() {
             <summary>Which file types can I upload?<ChevronDown size={16} /></summary>
             <p>The workspace currently accepts PDF, DOCX, and TXT files up to the configured upload limit.</p>
           </details>
-          <details>
+          {/* <details>
             <summary>Where are my documents and API key stored?<ChevronDown size={16} /></summary>
-            <p>The backend stores extracted passages and embeddings in your MongoDB database. The Gemini API key stays in the backend environment and is never sent to the browser.</p>
-          </details>
+            <p>The original upload is processed in backend memory and is not retained as a file. MongoDB stores document metadata in the <code>documents</code> collection and extracted text chunks and embeddings in <code>chunks</code>. Your Gemini API key is configured in the backend environment (the server <code>.env</code> file for local development) and is never sent to the browser.</p>
+          </details> */}
           <details>
             <summary>Do answers include sources?<ChevronDown size={16} /></summary>
             <p>Answers include references to retrieved document passages. Open a source reference in the chat to inspect its excerpt.</p>

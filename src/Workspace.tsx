@@ -299,7 +299,7 @@ function Workspace() {
 
         <div className="sidebar-spacer" />
         <div className="powered-card">
-          <Sparkles size={16} className="text-amber-500" />
+          <Sparkles size={16} className="text-purple-600" />
           <span className="powered-caption">Your intelligent</span>
           <strong>RAG Assistant</strong>
           <small>Smart. Accurate. Reliable.</small>

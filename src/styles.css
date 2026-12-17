@@ -1511,7 +1511,7 @@ summary:focus-visible {
   align-items: center;
   gap: 11px;
   border-bottom: 1px solid #edf0f4;
-  background: linear-gradient(110deg, #fffdfa, #fff8e9);
+  background: linear-gradient(110deg, #ffffff, #faf5ff);
   padding: 12px 16px;
 }
 
@@ -4678,6 +4678,9 @@ summary:focus-visible {
   --theme-purple-soft: #f5f3ff;
   --theme-purple-border: #ddd6fe;
   --theme-white: #ffffff;
+  --app-page-background:
+    radial-gradient(ellipse at 85% 90%, rgba(139, 92, 246, 0.16), transparent 36%),
+    linear-gradient(135deg, #ffffff 0%, #faf5ff 48%, #ede9fe 100%);
 }
 
 .landing-page,
@@ -4708,22 +4711,19 @@ summary:focus-visible {
   background-color: var(--theme-white);
 }
 
+.landing-page,
 .landing-hero,
-.login-page {
-  background:
-    radial-gradient(ellipse at 85% 90%, rgba(139, 92, 246, 0.16), transparent 36%),
-    linear-gradient(135deg, #ffffff 0%, #faf5ff 48%, #ede9fe 100%);
+.login-page,
+.dashboard-shell {
+  background: var(--app-page-background);
 }
 
 .how-section {
-  background: #ffffff;
+  background: var(--app-page-background);
 }
 
 .landing-cta {
-  background:
-    radial-gradient(ellipse at 0% 100%, rgba(196, 181, 253, 0.28), transparent 28%),
-    radial-gradient(ellipse at 100% 100%, rgba(221, 214, 254, 0.38), transparent 28%),
-    linear-gradient(180deg, #ffffff, #faf5ff);
+  background: var(--app-page-background);
 }
 
 .section-heading .landing-eyebrow,
@@ -5771,7 +5771,7 @@ summary:focus-visible {
 }
 
 .dashboard-topbar {
-  background: rgba(255, 253, 248, 0.94);
+  background: rgba(255, 255, 255, 0.94);
 }
 
 .dashboard-content .hero-copy h1 {
@@ -5953,10 +5953,7 @@ summary:focus-visible {
 }
 
 .dashboard-shell {
-  background:
-    radial-gradient(ellipse at 10% 12%, rgba(251, 224, 161, 0.28), transparent 32%),
-    radial-gradient(ellipse at 94% 88%, rgba(242, 192, 87, 0.22), transparent 36%),
-    #fff8e9;
+  background: var(--app-page-background);
 }
 
 .dashboard-content .hero-copy h1 {
@@ -7211,4 +7208,65 @@ summary:focus-visible {
     min-height: 0;
     padding: 18px;
   }
+}
+
+.faq-section {
+  background: var(--app-page-background);
+}
+
+.faq-section::before {
+  border-color: rgba(167, 139, 250, 0.5);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.18);
+}
+
+.faq-section::after {
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95), transparent 10%),
+    radial-gradient(circle at 35% 33%, #c4b5fd 0, #8b5cf6 32%, #6d28d9 72%, #312e81 100%);
+  box-shadow: inset -9px -8px 14px rgba(49, 46, 129, 0.35), 0 0 19px rgba(139, 92, 246, 0.24);
+}
+
+.faq-section details {
+  border-color: #ddd6fe;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.faq-section details:hover {
+  border-color: #a78bfa;
+  box-shadow: 0 5px 16px rgba(76, 29, 149, 0.1);
+}
+
+.faq-section details[open] {
+  border-color: #8b5cf6;
+  background: #ffffff;
+  box-shadow: 0 8px 22px rgba(76, 29, 149, 0.1), inset 3px 0 #8b5cf6;
+}
+
+.faq-section details[open] summary,
+.faq-section details[open] summary svg {
+  color: #6d28d9;
+}
+
+.landing-page .how-step:hover {
+  border-color: #c4b5fd;
+  box-shadow: 0 15px 32px rgba(49, 46, 129, 0.12), 0 0 20px rgba(139, 92, 246, 0.12);
+}
+
+.landing-page .how-step:nth-child(2) .how-step-icon::after,
+.landing-page .how-step:nth-child(3) .how-step-icon::after,
+.landing-page .how-step:nth-child(4) .how-step-icon::after {
+  border-color: rgba(167, 139, 250, 0.46);
+}
+
+.landing-page .how-step:hover .how-step-icon {
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.24);
+}
+
+.landing-footer {
+  border-top-color: #ddd6fe;
+}
+
+.auth-socials button:hover {
+  border-color: #c4b5fd;
+  background: #faf5ff;
 }
