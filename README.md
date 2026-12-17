@@ -49,6 +49,7 @@ npm install
 - The frontend example file is `client/.env.example`. Copy it to `client/.env` only when your local frontend setup needs an override; the default setup can use the local API address.
 - Backend configuration belongs in `server/.env`. Provide this file through your local development setup before starting the API.
 - Environment variable names and values are intentionally not listed here. Keep `.env` files private and never commit credentials or secrets.
+- Production API requests use the same-origin `/api` Vercel rewrite, keeping session cookies first-party; local development can connect directly to `localhost:4000`.
 
 ## Run locally
 

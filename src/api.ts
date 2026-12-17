@@ -8,10 +8,12 @@ export interface AuthUser {
   email: string;
 }
 
-const apiBase = (
-  import.meta.env.VITE_API_URL ||
-  `${window.location.protocol}//${window.location.hostname}:4000`
-).replace(/\/$/, "");
+const apiBase = import.meta.env.PROD
+  ? ""
+  : (
+      import.meta.env.VITE_API_URL ||
+      `${window.location.protocol}//${window.location.hostname}:4000`
+    ).replace(/\/$/, "");
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const requestInit: RequestInit = { ...init, credentials: "include" };
